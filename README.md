@@ -2,7 +2,7 @@
 
 [![Build Status](https://travis-ci.com/roy2220/osc52pty.svg?branch=master)](https://travis-ci.com/roy2220/osc52pty) [![Coverage Status](https://codecov.io/gh/roy2220/osc52pty/branch/master/graph/badge.svg)](https://codecov.io/gh/roy2220/osc52pty)
 
-osc52pty recognizes OSC 52 sequences and pipes the content to `pbcopy`.
+osc52pty recognizes OSC 52 sequences and pipes the content to the platform clipboard tool: `pbcopy` on macOS, `clip.exe` on WSL, `termux-clipboard-set` on Termux, else `wl-copy` under Wayland or `xclip`/`xsel` under X11.
 
 If you're a Mac user who loves Terminal.app, you must be envious of iTerm2 users who
 can easily send a text to local clipboard from a remote side.
@@ -19,7 +19,7 @@ Although Terminal.app do NOT support OSC 52, here is the workaround for it.
 Go toolchain is required.
 
 ```
-GO111MODULE=on go get github.com/roy2220/osc52pty
+go install github.com/regulad/osc52pty@master
 ```
 
 Now you got the binary:

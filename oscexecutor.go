@@ -5,7 +5,9 @@ import (
 	"context"
 	"encoding/base64"
 	"log"
+	"os"
 	"os/exec"
+	"runtime"
 	"time"
 )
 
@@ -31,7 +33,14 @@ func (oe *oscExecutor) HandleOutputData(data []byte) bool {
 }
 
 func (oe *oscExecutor) handleDataToCopy(data []byte) bool {
-	if err := setClipboard(copyToClipboardCmdLine, data); err != nil {
+	cmdLine := copyToClipboardCmdLine()
+
+	if cmdLine == nil {
+		log.Printf("set clipboard failed: no clipboard tool found")
+		return true
+	}
+
+	if err := setClipboard(cmdLine, data); err != nil {
 		log.Printf("set clipboard failed: %v", err)
 	}
 
@@ -43,7 +52,46 @@ var (
 	escapeSequenceEnd   = []byte("\x07")
 )
 
-var copyToClipboardCmdLine = []string{"/usr/bin/pbcopy", "-pboard", "general"}
+// copyToClipboardCmdLine picks the platform's own clipboard tool, looked up on
+// every copy so that one started from a session without a display still finds
+// it once one appears (and the reverse).
+func copyToClipboardCmdLine() []string {
+	return pickCopyCmdLine(runtime.GOOS, os.Getenv, exec.LookPath, isWSL())
+}
+
+func pickCopyCmdLine(goos string, getenv func(string) string, lookPath func(string) (string, error), wsl bool) []string {
+	has := func(name string) bool {
+		_, err := lookPath(name)
+		return err == nil
+	}
+
+	switch {
+	case goos == "darwin":
+		return []string{"/usr/bin/pbcopy", "-pboard", "general"}
+	case wsl && has("clip.exe"):
+		return []string{"clip.exe"}
+	case getenv("PREFIX") != "" && has("termux-clipboard-set"):
+		// PREFIX is set by Termux
+		return []string{"termux-clipboard-set"}
+	case getenv("WAYLAND_DISPLAY") != "" && has("wl-copy"):
+		return []string{"wl-copy", "--type", "text/plain"}
+	case getenv("DISPLAY") != "" && has("xclip"):
+		return []string{"xclip", "-selection", "clipboard", "-i"}
+	case getenv("DISPLAY") != "" && has("xsel"):
+		return []string{"xsel", "--clipboard", "--input"}
+	}
+
+	return nil
+}
+
+func isWSL() bool {
+	if runtime.GOOS != "linux" {
+		return false
+	}
+
+	_, err := os.Stat("/proc/sys/fs/binfmt_misc/WSLInterop")
+	return err == nil || os.Getenv("WSL_DISTRO_NAME") != ""
+}
 
 func setClipboard(copyToClipboardCmdLine []string, rawData []byte) error {
 	// at this point, string will still be prepended by command and seperator
