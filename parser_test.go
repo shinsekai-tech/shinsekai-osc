@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -243,6 +244,192 @@ func TestPattern(t *testing.T) {
 				assert.Equal(t, fsc.I, i)
 				assert.Equal(t, fsc.OK, ok)
 				assert.Equal(t, fsc.SkippedData, string(skippedData))
+			}
+		})
+	}
+}
+
+func TestParserEveryChunkBoundary(t *testing.T) {
+	input := []byte("before<<<payload>>>after")
+
+	for split := 0; split <= len(input); split++ {
+		t.Run(fmt.Sprintf("split_%d", split), func(t *testing.T) {
+			var captured, ignored []byte
+
+			p := new(parser).Init(
+				[]byte("<<<"),
+				[]byte(">>>"),
+				func(data []byte) bool {
+					captured = append(captured, data...)
+					return true
+				},
+				func(data []byte) bool {
+					ignored = append(ignored, data...)
+					return true
+				},
+			)
+
+			if !p.FeedData(input[:split]) {
+				t.Fatal("first FeedData rejected")
+			}
+			if !p.FeedData(input[split:]) {
+				t.Fatal("second FeedData rejected")
+			}
+
+			if string(captured) != "payload" {
+				t.Errorf("captured %q, want %q", captured, "payload")
+			}
+			if string(ignored) != "beforeafter" {
+				t.Errorf("ignored %q, want %q", ignored, "beforeafter")
+			}
+		})
+	}
+}
+
+func TestParserByteAtATime(t *testing.T) {
+	input := []byte("left<<<binary\x00payload>>>right")
+
+	var captured, ignored []byte
+
+	p := new(parser).Init(
+		[]byte("<<<"),
+		[]byte(">>>"),
+		func(data []byte) bool {
+			captured = append(captured, data...)
+			return true
+		},
+		func(data []byte) bool {
+			ignored = append(ignored, data...)
+			return true
+		},
+	)
+
+	for _, b := range input {
+		if !p.FeedData([]byte{b}) {
+			t.Fatal("FeedData rejected byte")
+		}
+	}
+
+	if string(captured) != "binary\x00payload" {
+		t.Errorf("captured %q", captured)
+	}
+	if string(ignored) != "leftright" {
+		t.Errorf("ignored %q", ignored)
+	}
+}
+
+func TestParserAdjacentCaptures(t *testing.T) {
+	var captured, ignored []byte
+
+	p := new(parser).Init(
+		[]byte("<"),
+		[]byte(">"),
+		func(data []byte) bool {
+			captured = append(captured, data...)
+			return true
+		},
+		func(data []byte) bool {
+			ignored = append(ignored, data...)
+			return true
+		},
+	)
+
+	if !p.FeedData([]byte("<first><second>")) {
+		t.Fatal("FeedData rejected")
+	}
+
+	if string(captured) != "firstsecond" {
+		t.Errorf("captured %q", captured)
+	}
+	if len(ignored) != 0 {
+		t.Errorf("unexpected ignored data %q", ignored)
+	}
+}
+
+func TestParserHandlerRejection(t *testing.T) {
+	t.Run("captured handler", func(t *testing.T) {
+		var ignored []byte
+
+		p := new(parser).Init(
+			[]byte("["),
+			[]byte("]"),
+			func([]byte) bool {
+				return false
+			},
+			func(data []byte) bool {
+				ignored = append(ignored, data...)
+				return true
+			},
+		)
+
+		if p.FeedData([]byte("outside[payload]")) {
+			t.Fatal("expected captured handler rejection")
+		}
+
+		if string(ignored) != "outside" {
+			t.Errorf("ignored %q", ignored)
+		}
+	})
+
+	t.Run("ignored handler", func(t *testing.T) {
+		p := new(parser).Init(
+			[]byte("["),
+			[]byte("]"),
+			func([]byte) bool {
+				t.Fatal("captured handler should not run")
+				return true
+			},
+			func([]byte) bool {
+				return false
+			},
+		)
+
+		if p.FeedData([]byte("outside[payload]")) {
+			t.Fatal("expected ignored handler rejection")
+		}
+	})
+}
+
+func TestParserOverlappingPatterns(t *testing.T) {
+	input := []byte("prefix-aababPAYXYXYX-suffix")
+
+	expectedCaptured := "PAY"
+	expectedIgnored := "prefix-aYX-suffix"
+
+	for chunkSize := 1; chunkSize <= len(input); chunkSize++ {
+		t.Run(fmt.Sprintf("chunk_%d", chunkSize), func(t *testing.T) {
+			var captured, ignored []byte
+
+			p := new(parser).Init(
+				[]byte("abab"),
+				[]byte("XYX"),
+				func(data []byte) bool {
+					captured = append(captured, data...)
+					return true
+				},
+				func(data []byte) bool {
+					ignored = append(ignored, data...)
+					return true
+				},
+			)
+
+			for offset := 0; offset < len(input); offset += chunkSize {
+				end := offset + chunkSize
+				if end > len(input) {
+					end = len(input)
+				}
+
+				if !p.FeedData(input[offset:end]) {
+					t.Fatal("FeedData rejected")
+				}
+			}
+
+			if string(captured) != expectedCaptured {
+				t.Errorf("captured %q, want %q", captured, expectedCaptured)
+			}
+
+			if string(ignored) != expectedIgnored {
+				t.Errorf("ignored %q, want %q", ignored, expectedIgnored)
 			}
 		})
 	}
