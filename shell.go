@@ -63,8 +63,9 @@ func (s *shell) Open(options shellOptions) (returnedErr error) {
 }
 
 func (s *shell) Close() {
-	for _, cleanup := range s.cleanups {
-		cleanup(s)
+	// Stop resize handling before restoring stdin and closing the PTY.
+	for i := len(s.cleanups) - 1; i >= 0; i-- {
+		s.cleanups[i](s)
 	}
 
 	s.cleanups = nil
@@ -156,13 +157,16 @@ func (s *shell) resizePTY() {
 	}
 
 	signals := make(chan os.Signal, 1)
+	done := make(chan struct{})
 	s.cleanups = append(s.cleanups, func(*shell) {
 		signal.Stop(signals)
 		close(signals)
+		<-done
 	})
 	signal.Notify(signals, syscall.SIGWINCH)
 
 	go func() {
+		defer close(done)
 		for range signals {
 			if err := pty.InheritSize(stdin, s.ptmx); err != nil {
 				log.Printf("resize pty failed: %s", err)
