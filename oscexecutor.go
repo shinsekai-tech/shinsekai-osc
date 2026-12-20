@@ -32,7 +32,18 @@ func (oe *oscExecutor) HandleInputData(data []byte) bool {
 }
 
 func (oe *oscExecutor) HandleOutputData(data []byte) bool {
-	return oe.parser.FeedData(data)
+	before := oe.parser.Oversized()
+	ok := oe.parser.FeedData(data)
+	if dropped := oe.parser.Oversized() - before; dropped > 0 {
+		log.Printf("discarded %d oversized clipboard request(s)", dropped)
+	}
+	return ok
+}
+
+func (oe *oscExecutor) FinishOutput() {
+	if err := oe.parser.Finish(); err != nil && err != parser.ErrRejected {
+		log.Printf("terminal output: %v", err)
+	}
 }
 
 func (oe *oscExecutor) handleDataToCopy(data []byte) bool {

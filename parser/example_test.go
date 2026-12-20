@@ -24,6 +24,9 @@ func ExampleNew() {
 			return
 		}
 	}
+	if err := p.Finish(); err != nil {
+		fmt.Println(err)
+	}
 	// Output:
 	// ordinary "before"
 	// captured "c;SGk="

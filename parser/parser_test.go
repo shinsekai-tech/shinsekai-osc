@@ -244,7 +244,7 @@ func TestPattern(t *testing.T) {
 			p := new(pattern).Init([]byte(tt.Pattern))
 			var skippedData []byte
 			for _, fsc := range tt.FindStopCalls {
-				i, ok := p.FindStop([]byte(fsc.Data), &skippedData)
+				i, ok := p.FindStop([]byte(fsc.Data), func(b []byte) bool { skippedData = append(skippedData, b...); return true })
 				if got, want := i, fsc.I; got != want {
 					t.Errorf("got %#v, want %#v", got, want)
 				}

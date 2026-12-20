@@ -198,6 +198,9 @@ func (s *shell) pipeStdin() {
 func (s *shell) pipeStdout() {
 	go func() {
 		defer s.stdout.Close()
+		if finisher, ok := s.interceptor.(interface{ FinishOutput() }); ok {
+			defer finisher.FinishOutput()
+		}
 		buffer := make([]byte, bufferSize)
 
 		for {
