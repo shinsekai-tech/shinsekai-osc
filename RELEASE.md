@@ -2,29 +2,23 @@
 
 Candidate v0.1.0-alpha.1 · 20 December 2026 · source preparation only
 
-## Identity migration checklist
+## Publication identity
 
-The proposed repository slug is `shinsekai-osc`. Confirm its owner and
-complete module path before changing imports. The current module path is
-inherited and a remote installation from it will resolve to upstream.
+Shinsekai Tech approved `github.com/shinsekai-tech/shinsekai-osc` for
+v0.1.0-alpha.1. The intended URL is
+`https://github.com/shinsekai-tech/shinsekai-osc`. The repository has yet
+to be created. Local module replacements do not establish remote retrieval.
 
-- Update `go.mod` and all self-imports in `oscexecutor.go`,
-  `oscexecutor_boundaries_linux_test.go`, `oscexecutor_protocol_test.go`,
-  `oscexecutor_terminators_test.go`, `osc52/decode_test.go`,
-  `parser/example_test.go` and `examples/stream_test.go`.
-- Replace temporary import and local require/replace guidance in `README.md`.
-  Confirm the desired CLI filename. The default installation name follows
-  the final module's last path element. Review explicit build outputs,
-  usage examples and `.gitignore`. Make targets use relative package paths.
-  The legacy test temp-file prefix in `internal/clipboard/commands_test.go`
-  is not an import. Keep historical links in `NOTICE.md`.
-- Search tracked files again for `github.com/regulad/osc52pty` and
-  `osc52pty`. Rebuild consumers in a separate module with the confirmed
-  path, then verify actual installation after publication is authorized.
-  Never ship a local replace directive. Keep prior commits unchanged.
-- Confirm a private vulnerability reporting channel and whether the
-  release is source-only. Review inherited author and committer metadata
-  before publishing history.
+The module declaration, imports in seven Go files (including tests and
+examples) and README now use the approved path. Historical OSC52PTY links
+in NOTICE.md and the legacy temporary test filename remain intentional.
+The module contains no local replace directive.
+
+Go names the default binary `shinsekai-osc`. Preserve existing scripts
+with `go build -o osc52pty .`. Confirm the distribution filename and any
+alias requirements with the owner. No wrapper or alias is installed.
+Before publication, review inherited Git attribution and confirm private
+reporting availability after repository creation.
 
 ## Toolchain and automation
 
@@ -132,7 +126,7 @@ and unintended artifacts. Review release notes and notices. Obtain explicit
 authorization for repository creation, pushing, tagging and publishing.
 This checklist does not authorize those actions.
 
-## Local verification record
+## Phase 6 verification record
 
 On Linux AMD64 with Go 1.27.5, CGO enabled and GCC, the 171 existing
 checks and four executable examples passed in the normal and race suites.

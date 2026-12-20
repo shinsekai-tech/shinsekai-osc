@@ -3,9 +3,9 @@ package main
 import (
 	"log"
 
-	"github.com/regulad/osc52pty/internal/clipboard"
-	"github.com/regulad/osc52pty/osc52"
-	"github.com/regulad/osc52pty/parser"
+	"github.com/shinsekai-tech/shinsekai-osc/internal/clipboard"
+	"github.com/shinsekai-tech/shinsekai-osc/osc52"
+	"github.com/shinsekai-tech/shinsekai-osc/parser"
 )
 
 type oscExecutor struct {

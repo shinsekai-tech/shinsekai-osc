@@ -3,7 +3,7 @@ package parser_test
 import (
 	"fmt"
 
-	"github.com/regulad/osc52pty/parser"
+	"github.com/shinsekai-tech/shinsekai-osc/parser"
 )
 
 // A consumer can distinguish captures from ordinary output without

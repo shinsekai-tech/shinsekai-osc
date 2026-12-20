@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/regulad/osc52pty/osc52"
+	"github.com/shinsekai-tech/shinsekai-osc/osc52"
 )
 
 func TestWrites(t *testing.T) {

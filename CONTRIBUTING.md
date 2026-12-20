@@ -12,5 +12,5 @@ PTY tests require a usable local pseudo-terminal. `make` runs vet and coverage
 tests. Include the Go version, operating system and any skipped checks when
 sharing changes.
 
-The public repository location is pending. See [Security](SECURITY.md)
+The planned repository is `shinsekai-tech/shinsekai-osc`. It is not yet public. See [Security](SECURITY.md)
 before sharing sensitive reports or sample terminal output.

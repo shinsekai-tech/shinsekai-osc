@@ -15,15 +15,19 @@ libraries when your application needs to decide whether to act. See
 
 ## Build and install from a checkout
 
-The module still uses the upstream name `github.com/regulad/osc52pty`.
-A remote install of that path fetches upstream code. Use this checkout
-until the publication owner and module path are confirmed.
+The approved module is `github.com/shinsekai-tech/shinsekai-osc` under
+[Shinsekai Tech](https://github.com/shinsekai-tech). This alpha is local.
+The repository and release have not been published. Build from the checkout.
 
-From the repository root, run `go build -o osc52pty .` to build the CLI.
-For a local installation, `go install .` places the command in GOBIN or
-the default Go binary directory. Building the CLI or tests may fetch
-modules on first use. With a populated module cache, set `GOPROXY=off`
-for offline builds. Run `go test ./...` to include the executable examples.
+- Run `go build -o osc52pty .` to keep the original CLI filename used below.
+- Run `go build .` for the default `shinsekai-osc` executable, or
+  `go install .` to install that name in GOBIN or Go's default binary
+  directory. Use `shinsekai-osc sh` with that installation. Go does not
+  automatically create an `osc52pty` alias.
+
+The CLI and tests may fetch modules on first use. With a populated module
+cache, set `GOPROXY=off` for offline builds. Run `go test ./...` to include
+the executable examples.
 
 The module declares Go 1.17 based on the APIs used by the suite.
 Only Go 1.27.5 on Linux AMD64 has been verified for this candidate.
@@ -32,9 +36,9 @@ clipboard utility. The libraries need neither.
 
 ## Library examples
 
-The snippets below use the temporary module path. To try them in a separate
-Go module, require `github.com/regulad/osc52pty v0.0.0` and add a local
-`replace github.com/regulad/osc52pty => ../shinsekai-osc` in its go.mod,
+To try the libraries before publication in a separate Go module,
+require `github.com/shinsekai-tech/shinsekai-osc v0.0.0` and add a local
+`replace github.com/shinsekai-tech/shinsekai-osc => ../shinsekai-osc` in its go.mod,
 adjusting the relative checkout path. Imports end in `/parser` and `/osc52`.
 The [executable examples](examples/stream_test.go) contain complete imports,
 output assertions, and ordinary-output handling. Run `go test -v ./examples`.
@@ -42,7 +46,7 @@ They never invoke a clipboard utility.
 
 ### Split a generic stream
 
-Import `github.com/regulad/osc52pty/parser` and `fmt`. Callbacks run
+Import `github.com/shinsekai-tech/shinsekai-osc/parser` and `fmt`. Callbacks run
 synchronously. Copy any bytes you keep after a callback returns.
 
 ```go
@@ -71,7 +75,7 @@ with `ErrRejected`. Finalization is idempotent. See [parser boundaries](parser/R
 
 ### Decode without executing
 
-Import `github.com/regulad/osc52pty/osc52` and `fmt`. Supply only the bytes
+Import `github.com/shinsekai-tech/shinsekai-osc/osc52` and `fmt`. Supply only the bytes
 between the opening sequence and terminator.
 
 ```go

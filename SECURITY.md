@@ -18,7 +18,9 @@ input. Clipboard queries are unsupported.
 
 ## Reporting
 
-A private reporting channel has yet to be confirmed. Do not post exploit
+GitHub private vulnerability reporting is the preferred channel once the
+repository exists. Availability, configuration and a private submission
+test are still pending. No public contact mailbox has been verified. Do not post exploit
 details, credentials, actual clipboard data or private terminal logs publicly.
 If you have an established private channel to the maintainers, use it to
 request reporting instructions. Otherwise retain sensitive details until

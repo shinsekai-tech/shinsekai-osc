@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/regulad/osc52pty/parser"
+	"github.com/shinsekai-tech/shinsekai-osc/parser"
 )
 
 type writeRecorder struct{ writes [][2]string }

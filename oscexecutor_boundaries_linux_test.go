@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/regulad/osc52pty/parser"
+	"github.com/shinsekai-tech/shinsekai-osc/parser"
 )
 
 func TestExecutorBoundaries(t *testing.T) {

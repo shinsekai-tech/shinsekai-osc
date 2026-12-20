@@ -1,4 +1,4 @@
-module github.com/regulad/osc52pty
+module github.com/shinsekai-tech/shinsekai-osc
 
 go 1.17
 

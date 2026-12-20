@@ -9,7 +9,7 @@ upstream history includes Parker Wahle's platform clipboard selection work.
 The original MIT [license](LICENSE) and copyright notice are preserved.
 The Shinsekai development history adds primary-selection support, extracted
 packages, bounded capture and finalization, strict decoding, alternative
-termination, examples and tests. The inherited module name is temporary.
+termination, examples and tests. The Shinsekai module path identifies this derivative.
 
 The public libraries use only the Go standard library. The CLI additionally
 uses creack/pty (MIT), x/crypto and x/sys (BSD-3-Clause). Redistributors

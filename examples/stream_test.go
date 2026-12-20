@@ -4,8 +4,8 @@ package examples_test
 import (
 	"fmt"
 
-	"github.com/regulad/osc52pty/osc52"
-	"github.com/regulad/osc52pty/parser"
+	"github.com/shinsekai-tech/shinsekai-osc/osc52"
+	"github.com/shinsekai-tech/shinsekai-osc/parser"
 )
 
 func Example_stream() {
