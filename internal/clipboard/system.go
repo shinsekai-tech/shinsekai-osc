@@ -24,6 +24,10 @@ func (s System) Set(selection string, data []byte) error {
 		return fmt.Errorf("no compatible clipboard tool found")
 	}
 
+	return s.run(cmdline, data)
+}
+
+func (s System) run(cmdline []string, data []byte) error {
 	timeout := System{}.Timeout
 	if timeout <= 0 {
 		timeout = 10 * time.Second

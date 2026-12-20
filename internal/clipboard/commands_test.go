@@ -1,7 +1,6 @@
-package main
+package clipboard
 
 import (
-	"encoding/base64"
 	"errors"
 	"io/ioutil"
 	"os"
@@ -17,8 +16,8 @@ func TestSetClipboard(t *testing.T) {
 	}
 	defer os.Remove(tempFile.Name())
 	text := "hello clipboard\n"
-	encodedText := base64.StdEncoding.EncodeToString([]byte(text))
-	err = setClipboard([]string{"tee", tempFile.Name()}, []byte(encodedText))
+
+	err = (System{}).run([]string{"tee", tempFile.Name()}, []byte(text))
 	if !assert.NoError(t, err) {
 		t.FailNow()
 	}
@@ -62,7 +61,7 @@ func TestPickCopyCmdLine(t *testing.T) {
 		{"no display", "linux", nil, []string{"wl-copy", "xclip"}, false, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			assert.Equal(t, tc.want, pickCopyCmdLine(tc.goos, env(tc.vars), path(tc.tools...), tc.wsl))
+			assert.Equal(t, tc.want, pickCopyCmdLine(tc.goos, env(tc.vars), path(tc.tools...), tc.wsl, "c"))
 		})
 	}
 }

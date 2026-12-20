@@ -15,8 +15,9 @@ func (r *primaryClipboardRecorder) Set(selection string, data []byte) error {
 
 func TestSetPrimaryClipboard(t *testing.T) {
 	recorder := &primaryClipboardRecorder{}
-	if err := setPrimaryClipboard(recorder, []byte("aGVsbG8=")); err != nil {
-		t.Fatal(err)
+	oe := oscExecutor{backend: recorder}
+	if !oe.handleDataToCopy([]byte("p;aGVsbG8=")) {
+		t.Fatal("write stopped stream")
 	}
 	if recorder.selection != "p" || recorder.data != "hello" {
 		t.Fatalf("got selection %q and data %q", recorder.selection, recorder.data)
