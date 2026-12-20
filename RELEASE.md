@@ -8,8 +8,8 @@ Shinsekai Tech selected `github.com/shinsekai-tech/shinsekai-osc` for
 v0.1.0-alpha.1. These checks used local module replacements. Public
 retrieval requires a separate check after publication.
 
-The primary executable is `shinsekai-osc`. Existing scripts can use
-`go build -o osc52pty .`. No alias is installed. The [MIT license](LICENSE)
+The primary executable is `oscpty`. Existing scripts can use
+`go build -o osc52pty ./cmd/oscpty`. No alias is installed. The [MIT license](LICENSE)
 and upstream history are preserved. See [attribution and notices](NOTICE.md).
 
 ## Verified dependency graph

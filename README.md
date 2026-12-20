@@ -5,7 +5,7 @@
 Use Shinsekai OSC to split byte streams into ordinary output and bounded
 frames, or to decode an OSC 52 clipboard write without executing it.
 The two Go packages use only the standard library and can be imported
-independently. The repository also contains the OSC52PTY command.
+independently. The repository also contains the `oscpty` command.
 
 **The CLI automatically writes to the clipboard.** Output from a remote
 command or an untrusted file can replace clipboard contents. A well-formed
@@ -17,11 +17,11 @@ libraries when your application needs to decide whether to act. See
 
 The module path is `github.com/shinsekai-tech/shinsekai-osc`.
 Build from the checkout root. For a tagged installation once the prerelease
-is available, use `go install github.com/shinsekai-tech/shinsekai-osc@v0.1.0-alpha.1`.
+is available, use `go install github.com/shinsekai-tech/shinsekai-osc/cmd/oscpty@v0.1.0-alpha.1`.
 
-Run `go build .` to build the primary executable, `shinsekai-osc`.
-Run `go install .` to install it in GOBIN or Go's default binary directory.
-For scripts expecting the original filename, use `go build -o osc52pty .`.
+Run `go build ./cmd/oscpty` to build the primary executable, `oscpty`.
+Run `go install ./cmd/oscpty` to install it in GOBIN or Go's default binary directory.
+For scripts expecting the original filename, use `go build -o osc52pty ./cmd/oscpty`.
 No wrapper or alias is installed.
 
 The CLI and tests may fetch modules on first use. With a populated module
@@ -115,7 +115,11 @@ if n := p.Oversized(); n != 0 { fmt.Println("oversized", n) }
 
 ## CLI and supported subset
 
-From an interactive terminal, `./shinsekai-osc sh` starts a wrapped shell.
+`oscpty [command [args...]]`
+
+From an interactive terminal, `oscpty sh` starts a wrapped shell.
+Use `./oscpty sh` if you built the command in the checkout root.
+Arguments are passed through to the child command.
 Use `exit` to leave it. With no arguments the command uses SHELL or sh.
 The wrapper passes ordinary output through and intercepts the seven-bit
 `ESC ] 52 ;` opener, `selector;base64` and BEL (07) or ST (1B 5C).

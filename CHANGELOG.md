@@ -15,8 +15,8 @@ First Shinsekai OSC alpha, derived from OSC52PTY.
   regular clipboard. Empty selectors still target the regular clipboard.
 - Added offline examples and regression coverage for fragmentation, malformed
   input and simulated clipboard operations.
-- Adopted `shinsekai-osc` as the primary executable. Build with
-  `go build -o osc52pty .` for the previous filename.
+- Adopted `oscpty` as the primary executable. Build with
+  `go build -o osc52pty ./cmd/oscpty` for the previous filename.
 - Moved terminal handling to x/term. The module now requires Go 1.25.0.
   Replaced Testify with standard-library checks.
 - Stopped window resize notifications and joined the resize worker before
