@@ -146,3 +146,80 @@ no matching credentials or private infrastructure indicators. Historical
 commit identities and a co-author trailer remain visible. This limited
 screen is not an exhaustive secret audit. The advisory review above followed
 the offline checks. Only public module and advisory metadata were requested.
+
+## Phase 7A proposal for owner review
+
+No dependency or tool change has been applied. The module path changed
+without changing go.sum or any selected third-party version. The Phase 6
+inventory above remains the baseline. The following steps need approval.
+
+### Remediation sequence
+
+1. Remove testify v1.6.1 from the two test files that use it, shell_test.go
+   and internal/clipboard/commands_test.go. Replace the eleven NoError and
+   Equal checks with standard testing failures, direct scalar comparisons
+   and reflect.DeepEqual for command slices. Preserve nil versus empty,
+   failure short-circuiting, PTY output and the existing fixtures. Expect
+   go-spew, go-difflib, objx, yaml.v3 and check.v1 to leave the graph.
+   This removes the test-only YAML advisory path without upgrading an
+   assertion framework. No expected compiler floor or runtime change.
+2. With separate approval for Go 1.25.0 as the module floor, replace
+   x/crypto/ssh/terminal (x/crypto v0.0.0-20200820211705-5c72a883971a)
+   with x/term v0.43.0. The [deprecated API](https://pkg.go.dev/golang.org/x/crypto/ssh/terminal)
+   moved to [x/term](https://pkg.go.dev/golang.org/x/term). Only MakeRaw
+   and Restore are used. Keep the saved State paired with the same file
+   descriptor. Test restoration after normal exit, early errors and signals
+   in a disposable PTY, plus input echo, resizing and child exit status.
+   Check terminal behavior on each additional target before claiming support.
+3. The [x/term manifest](https://raw.githubusercontent.com/golang/term/v0.43.0/go.mod)
+   selects [x/sys v0.44.0](https://raw.githubusercontent.com/golang/sys/v0.44.0/go.mod)
+   in place of v0.0.0-20190412213103-97732733099d. Both declare Go 1.25.0.
+   This pair meets the later of the two x/sys fix thresholds reviewed above.
+   No x/term entry appeared in the Phase 6 database snapshot. Refresh the
+   scan before accepting the pins. Remove the explicit graph-only x/net
+   pin when removing x/crypto. Expect x/net and x/text to leave the graph.
+   Verify the final graph, updated BSD-3-Clause notices and toolchain terms.
+   The new Go floor would also affect consumers importing only the libraries.
+   Keeping 1.17 requires a separate compatibility decision. Do not mask the
+   new requirements by lowering the directive.
+4. Keep creack/pty v1.1.11 for the minimum remediation. It is the only
+   provider of PTY creation and window-size propagation. No applicable
+   record appeared in the reviewed snapshot. If the owner wants a separate
+   maintenance update, evaluate [v1.1.24](https://pkg.go.dev/github.com/creack/pty)
+   (MIT, Go 1.18, no further module requirements). Start and InheritSize
+   remain available. Retest device opening, controlling terminal ownership,
+   resizing and shutdown on each supported platform. Avoid coupling this
+   behavioral risk to the terminal package migration.
+
+Expected minimal graph after steps 1–3 is pty, x/term and x/sys.
+This is inferred from manifests, not a tested build. No new compiler is
+needed for a trial on the current Go 1.27.5 host. Confirm the declared
+floor on a separate approved toolchain before claiming support.
+
+### Proposed verification tools
+
+Use an isolated temporary directory with private binary and cache paths
+outside tracked files. Disable telemetry and automatic toolchain switching.
+Require explicit approval before retrieving binaries, tools or modules.
+
+- [govulncheck](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck)
+  from golang.org/x/vuln/cmd/govulncheck@v1.11.0 via proxy.golang.org
+  with checksum verification. The tool module declares Go 1.26.0. Use a
+  separate tool cache and the public Go vulnerability database. Run
+  source scans with and without tests, examine reachable call paths and
+  compare before and after remediation. Do not add the tool to go.mod.
+- [Gitleaks v8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1)
+  Linux x64 archive gitleaks_8.30.1_linux_x64.tar.gz and its release
+  checksums file. Verify SHA-256 before extraction. Scan all reachable Git
+  refs and a clean exported tree separately with redaction, keeping reports
+  private. Review findings before any history or publication decision.
+- For a baseline tidy check, the missing source is
+  gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405, already pinned
+  through YAML. With approval, fetch only that revision into an isolated
+  cache, validate its checksum and run go mod tidy -diff. If test dependency
+  removal is approved first, recheck whether this download is still needed.
+  Review any resolution changes before applying them.
+
+Recheck all 175 tests, race, external consumers, clean builds and licenses
+after approved changes. Approval for tools or dependencies does not
+authorize publication.
