@@ -1,16 +1,8 @@
-override SHELL := /usr/bin/env bash -euxo pipefail
-override .DEFAULT_GOAL := all
+.PHONY: all vet test
+all: vet test
 
-all: vet lint test
+vet:
+	go vet ./...
 
-vet: force
-	@go vet ./...
-
-lint: force
-	@go run golang.org/x/lint/golint -set_exit_status ./...
-
-test: force
-	@go test -coverprofile=coverage.txt -covermode=count ./...
-
-.PHONY: force
-force:
+test:
+	go test -coverprofile=coverage.txt -covermode=count ./...

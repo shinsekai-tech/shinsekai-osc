@@ -1,69 +1,142 @@
-# osc52pty
+# Shinsekai OSC
 
-[![Build Status](https://travis-ci.com/roy2220/osc52pty.svg?branch=master)](https://travis-ci.com/roy2220/osc52pty) [![Coverage Status](https://codecov.io/gh/roy2220/osc52pty/branch/master/graph/badge.svg)](https://codecov.io/gh/roy2220/osc52pty)
+**Unreleased alpha candidate · v0.1.0-alpha.1**
 
-osc52pty recognizes OSC 52 sequences and pipes the content to the platform clipboard tool: `pbcopy` on macOS, `clip.exe` on WSL, `termux-clipboard-set` on Termux, else `wl-copy` under Wayland or `xclip`/`xsel` under X11.
+Use Shinsekai OSC to split byte streams into ordinary output and bounded
+frames, or to decode an OSC 52 clipboard write without executing it.
+The two Go packages use only the standard library and can be imported
+independently. The repository also contains the OSC52PTY command.
 
-## Clipboard safety and supported frames
+**The CLI automatically writes to the clipboard.** Output from a remote
+command or an untrusted file can replace clipboard contents. A well-formed
+frame provides no evidence of sender identity or permission. Use the
+libraries when your application needs to decide whether to act. See
+[Security](SECURITY.md).
 
-**The CLI automatically executes supported validated clipboard writes.**
-Untrusted terminal output, including remote command output, can replace
-your clipboard or primary selection. Use the wrapper only with output you
-trust. Validation neither authenticates the sender nor grants execution
-authority. Library consumers must decide whether to execute each request.
+## Build and install from a checkout
 
-The local CLI recognizes seven-bit `ESC ] 52 ;` followed by
-`selector;base64` and either BEL (`07`) or seven-bit ST (`1B 5C`, ESC
-followed by a backslash). A lone ESC does not terminate a capture.
-Both terminators apply during oversized-frame discard. An unterminated
-capture can absorb subsequent frames until a closer arrives.
+The module still uses the upstream name `github.com/regulad/osc52pty`.
+A remote install of that path fetches upstream code. Use this checkout
+until the publication owner and module path are confirmed.
 
-The [OSC 52 write subset](osc52/README.md) accepts an empty selector or
-`c` for the regular clipboard and `p` for primary where available. Empty
-payloads request zero-byte writes. The capture limit is 1 MiB. Clipboard
-queries, multiple selections and eight-bit C1 framing are unsupported.
-This project does not claim full OSC 52 compliance.
+From the repository root, run `go build -o osc52pty .` to build the CLI.
+For a local installation, `go install .` places the command in GOBIN or
+the default Go binary directory. Building the CLI or tests may fetch
+modules on first use. With a populated module cache, set `GOPROXY=off`
+for offline builds. Run `go test ./...` to include the executable examples.
 
-## Installation
+The module declares Go 1.17 based on the APIs used by the suite.
+Only Go 1.27.5 on Linux AMD64 has been verified for this candidate.
+Use a maintained Go toolchain. The CLI needs a Unix PTY and a compatible
+clipboard utility. The libraries need neither.
 
-The upstream installation command below installs upstream master. To use
-the framing described here, build this checkout locally with `go build .`.
+## Library examples
 
-```
-go install github.com/regulad/osc52pty@master
-```
+The snippets below use the temporary module path. To try them in a separate
+Go module, require `github.com/regulad/osc52pty v0.0.0` and add a local
+`replace github.com/regulad/osc52pty => ../shinsekai-osc` in its go.mod,
+adjusting the relative checkout path. Imports end in `/parser` and `/osc52`.
+The [executable examples](examples/stream_test.go) contain complete imports,
+output assertions, and ordinary-output handling. Run `go test -v ./examples`.
+They never invoke a clipboard utility.
 
-Now you got the binary:
+### Split a generic stream
 
-```
-ls -lh "$(go env GOPATH)/bin/osc52pty"
-```
+Import `github.com/regulad/osc52pty/parser` and `fmt`. Callbacks run
+synchronously. Copy any bytes you keep after a callback returns.
 
-## Usage
-
-Launch a shell with `osc52pty` to get OSC 52 supported:
-
-```bash
-osc52pty bash
-```
-
-Within the shell launched, send a OSC 52 sequence to testify:
-
-```bash
-printf "\e]52;c;%s\a" "$(echo -n 'THE TEXT TO COPY' | openssl base64 -A)"
-```
-
-Now the system clipboard is set to `THE TEXT TO COPY`.
-
-Note: If you're going to send a OSC 52 sequence through TMUX, use this instead:
-
-```bash
-printf "\ePtmux;\e\e]52;c;%s\a\e\\" "$(echo -n 'THE TEXT TO COPY' | openssl base64 -A)"
+```go
+p := parser.NewWithLimit([]byte("["), []byte("]"),
+    func(b []byte) bool { fmt.Printf("capture %q\n", b); return true },
+    func(b []byte) bool { fmt.Printf("ordinary %q\n", b); return true }, 8)
+if p.FeedData([]byte("left[ab")) {
+    p.FeedData([]byte("c]right"))
+}
+if err := p.Finish(); err != nil {
+    fmt.Println(err)
+}
 ```
 
-BTW, TMUX's clipboard can play well with the OSC 52, search `set-clipboard` in
-`man tmux` for more details.
+This captures `abc` between the ordinary chunks `left` and `right`.
+Use one parser per stream. Keep delimiters immutable and call methods
+sequentially. `New` defaults to 1 MiB. `NewWithLimit` and `NewWithEndByte`
+require a positive payload limit. Exact-limit captures are accepted.
+The first excess byte discards the entire frame through the first complete
+closer. Check `Oversized()` for a cumulative count. A missing closer can
+absorb later frames. Ordinary callbacks receive at most 32 KiB at a time.
 
-## See also
+`Finish` flushes a partial opener as ordinary output and drops an open
+capture with `ErrIncomplete`. A callback returning false stops the stream
+with `ErrRejected`. Finalization is idempotent. See [parser boundaries](parser/README.md).
 
-- [remote-pbcopy-iterm2](https://github.com/skaji/remote-pbcopy-iterm2)
+### Decode without executing
+
+Import `github.com/regulad/osc52pty/osc52` and `fmt`. Supply only the bytes
+between the opening sequence and terminator.
+
+```go
+r, err := osc52.Decode([]byte("p;SGk="))
+if err != nil {
+    fmt.Println(err)
+    return
+}
+fmt.Printf("%s %q\n", r.Selection, r.Data)
+```
+
+The result owns its decoded bytes. Errors return a zero request and one of
+`ErrMalformed`, `ErrUnsupported` or `ErrTooLarge`.
+
+### Combine framing and decoding
+
+This example uses both imports and `fmt`. It selects primary writes for
+display and declines regular clipboard writes. In an application, check
+the trusted source and your execution policy separately.
+
+```go
+p := parser.NewWithEndByte([]byte("\x1b]52;"), []byte("\x1b\\"), 0x07,
+    func(b []byte) bool {
+        r, err := osc52.Decode(b)
+        if err == nil && r.Selection == osc52.Primary {
+            fmt.Printf("accepted %q\n", r.Data)
+        } else {
+            fmt.Println("declined")
+        }
+        return true
+    }, func(b []byte) bool { return true }, osc52.MaxCapture)
+for _, chunk := range []string{"\x1b]52;c;QQ==\a\x1b]52;p;Qg==\x1b", "\\"} {
+    if !p.FeedData([]byte(chunk)) { break }
+}
+if err := p.Finish(); err != nil { fmt.Println(err) }
+if n := p.Oversized(); n != 0 { fmt.Println("oversized", n) }
+```
+
+## CLI and supported subset
+
+From an interactive terminal, `./osc52pty sh` starts a wrapped shell.
+Use `exit` to leave it. With no arguments the command uses SHELL or sh.
+The wrapper passes ordinary output through and intercepts the seven-bit
+`ESC ] 52 ;` opener, `selector;base64` and BEL (07) or ST (1B 5C).
+A lone ESC is insufficient. Both closers work across chunk boundaries.
+
+- Empty selection and `c` target the regular clipboard. `p` targets primary
+  and never falls back to the regular clipboard.
+- Standard canonical base64 requires padding where applicable and forbids
+  whitespace. Empty payloads request zero-byte writes. The backend determines
+  their effect. The decoder accepts binary data. System tools may transform it.
+- The 1 MiB capture budget includes selector and separator. Increasing a
+  generic parser limit does not increase the [decoder limit](osc52/README.md).
+- Queries, multiple selections, eight-bit C1 framing and other OSC protocols
+  are unsupported. This is a write subset with no claim of full OSC 52 compliance.
+
+Wayland uses `wl-copy` and X11 uses `xclip` or `xsel`. Both paths include
+primary selection. The regular clipboard also has command-selection logic
+for macOS (`pbcopy`), WSL (`clip.exe`) and Termux (`termux-clipboard-set`).
+Linux AMD64 PTY tests and mocked clipboard tests passed. Command-selection
+tests do not establish native support on other platforms or live desktop
+interoperability.
+
+## Project
+
+Derived from OSC52PTY by Roy O'Young and subsequent contributors.
+See [attribution](NOTICE.md), the original [MIT license](LICENSE),
+[changes](CHANGELOG.md) and [contribution guide](CONTRIBUTING.md).
