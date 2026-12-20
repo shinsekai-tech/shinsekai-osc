@@ -18,11 +18,13 @@ input. Clipboard queries are unsupported.
 
 ## Reporting
 
-GitHub private vulnerability reporting is the preferred channel once the
-repository exists. Availability, configuration and a private submission
-test are still pending. No public contact mailbox has been verified. Do not post exploit
-details, credentials, actual clipboard data or private terminal logs publicly.
-If you have an established private channel to the maintainers, use it to
-request reporting instructions. Otherwise retain sensitive details until
-a private channel is announced. Include the affected revision, platform,
-impact and a sanitized reproducer when a channel is available.
+GitHub private vulnerability reporting is the intended disclosure channel.
+If the repository's Security tab offers **Report a vulnerability**, use that
+private form. Include the affected revision, platform, impact and a sanitized
+reproducer. Never post credentials, actual clipboard data or exploit details
+in a public issue.
+
+If the private form is unavailable, you may ask
+[opensource@shinsekai.tech](mailto:opensource@shinsekai.tech) how to arrange
+private disclosure. This is a general contact mailbox. Do not send sensitive
+details to it. Wait for a confirmed private channel before sharing them.

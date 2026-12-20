@@ -1,8 +1,8 @@
 # Changelog
 
-## v0.1.0-alpha.1 (unreleased)
+## v0.1.0-alpha.1
 
-First planned Shinsekai OSC alpha, derived from OSC52PTY.
+First Shinsekai OSC alpha, derived from OSC52PTY.
 
 - Extracted independent Go packages for streaming delimiter matching and
   OSC 52 write decoding.
@@ -22,4 +22,4 @@ First planned Shinsekai OSC alpha, derived from OSC52PTY.
 - Stopped window resize notifications and joined the resize worker before
   closing terminal descriptors to prevent a shutdown panic and data race.
 
-The upstream version sequence is separate. No release tag has been created.
+The upstream version sequence is separate.

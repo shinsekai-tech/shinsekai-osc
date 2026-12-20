@@ -1,13 +1,12 @@
 # Shinsekai OSC alpha release review
 
-Candidate v0.1.0-alpha.1 · 20 December 2026 · source preparation only
+v0.1.0-alpha.1 · Local verification record, 20 December 2026
 
 ## Publication identity
 
-Shinsekai Tech approved `github.com/shinsekai-tech/shinsekai-osc` for
-v0.1.0-alpha.1. The intended URL is
-`https://github.com/shinsekai-tech/shinsekai-osc`. The repository has yet
-to be created. Local module replacements do not establish remote retrieval.
+Shinsekai Tech selected `github.com/shinsekai-tech/shinsekai-osc` for
+v0.1.0-alpha.1. These checks used local module replacements. Public
+retrieval requires a separate check after publication.
 
 The primary executable is `shinsekai-osc`. Existing scripts can use
 `go build -o osc52pty .`. No alias is installed. The [MIT license](LICENSE)
@@ -85,11 +84,9 @@ capture capacity and 32 KiB ordinary capacity in the fixtures. Discard
 retained zero capture bytes and measured zero allocations per 64 KiB feed.
 No live clipboard or non-Linux terminal was tested.
 
-## Publication gate
+## Publication checks
 
-Review the exact final commit and historical identities with the owner.
-Refresh vulnerability checks if the database or release target changes.
-The open-source contact mailbox is unverified. Confirm GitHub private
-reporting availability, enablement and submission after repository creation.
-Repository creation, pushing, tagging and release publication each remain
-subject to explicit authorization.
+Review the exact commit and historical identities with the owner. Refresh
+security checks if the database or release target changes. Verify GitHub
+private vulnerability reporting separately from the general open-source
+mailbox. See [Security](SECURITY.md) for disclosure guidance.

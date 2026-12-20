@@ -1,6 +1,6 @@
 # Shinsekai OSC
 
-**Unreleased alpha candidate · v0.1.0-alpha.1**
+**Alpha · v0.1.0-alpha.1**
 
 Use Shinsekai OSC to split byte streams into ordinary output and bounded
 frames, or to decode an OSC 52 clipboard write without executing it.
@@ -15,9 +15,9 @@ libraries when your application needs to decide whether to act. See
 
 ## Build and install from a checkout
 
-The approved module is `github.com/shinsekai-tech/shinsekai-osc` under
-[Shinsekai Tech](https://github.com/shinsekai-tech). This alpha is local.
-The repository and release have not been published. Build from the checkout.
+The module path is `github.com/shinsekai-tech/shinsekai-osc`.
+Build from the checkout root. For a tagged installation once the prerelease
+is available, use `go install github.com/shinsekai-tech/shinsekai-osc@v0.1.0-alpha.1`.
 
 Run `go build .` to build the primary executable, `shinsekai-osc`.
 Run `go install .` to install it in GOBIN or Go's default binary directory.
@@ -35,7 +35,7 @@ clipboard utility. The libraries need neither.
 
 ## Library examples
 
-To try the libraries before publication in a separate Go module,
+To try a local checkout in a separate Go module,
 require `github.com/shinsekai-tech/shinsekai-osc v0.0.0` and add a local
 `replace github.com/shinsekai-tech/shinsekai-osc => ../shinsekai-osc` in its go.mod,
 adjusting the relative checkout path. Imports end in `/parser` and `/osc52`.
@@ -139,6 +139,10 @@ tests do not establish native support on other platforms or live desktop
 interoperability.
 
 ## Project
+
+For general open-source questions, contact
+[opensource@shinsekai.tech](mailto:opensource@shinsekai.tech).
+For vulnerabilities, follow the [private reporting guidance](SECURITY.md).
 
 Derived from OSC52PTY by Roy O'Young and subsequent contributors.
 See [attribution](NOTICE.md), the original [MIT license](LICENSE),
