@@ -1,10 +1,10 @@
 module github.com/shinsekai-tech/shinsekai-osc
 
-go 1.17
+go 1.25.0
 
 require (
 	github.com/creack/pty v1.1.11
-	golang.org/x/crypto v0.0.0-20200820211705-5c72a883971a
+	golang.org/x/term v0.43.0
 )
 
-require golang.org/x/sys v0.0.0-20190412213103-97732733099d // indirect
+require golang.org/x/sys v0.44.0 // indirect
