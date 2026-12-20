@@ -1,24 +1,37 @@
-package main
+// Package parser extracts delimited byte sequences from a stream.
+// It performs no decoding, authorization or I/O. Captures grow without
+// a size limit, so callers must limit input from untrusted sources.
+package parser
 
-type parser struct {
+// Parser owns the partial matches and capture for one stream. Use New
+// to construct it. Do not copy it or feed it concurrently or recursively.
+type Parser struct {
 	captureBeginPattern pattern
 	captureEndPattern   pattern
-	capturedDataHandler dataHandler
-	ignoredDataHandler  dataHandler
+	capturedDataHandler func([]byte) bool
+	ignoredDataHandler  func([]byte) bool
 	findCaptureBegin    bool
 	capturedData        []byte
 }
 
-func (p *parser) Init(captureBegin []byte, captureEnd []byte, capturedDataHandler dataHandler, ignoredDataHandler dataHandler) *parser {
-	p.captureBeginPattern.Init(captureBegin)
-	p.captureEndPattern.Init(captureEnd)
-	p.capturedDataHandler = capturedDataHandler
-	p.ignoredDataHandler = ignoredDataHandler
-	p.findCaptureBegin = true
+// New matches nonempty begin and end delimiters, which must remain
+// unchanged for the life of the parser. Both callbacks must be non-nil.
+// captured receives the bytes between delimiters. ordinary receives
+// unmatched output. Both run synchronously in stream order and borrow
+// read-only slices valid only during the call. Copy bytes to retain them.
+func New(begin, end []byte, captured, ordinary func([]byte) bool) *Parser {
+	p := &Parser{capturedDataHandler: captured, ignoredDataHandler: ordinary, findCaptureBegin: true}
+	p.captureBeginPattern.Init(begin)
+	p.captureEndPattern.Init(end)
 	return p
 }
 
-func (p *parser) FeedData(data []byte) bool {
+// FeedData consumes a chunk, retaining partial matches across calls.
+// The caller may reuse data on return. An incomplete capture or delimiter
+// prefix stays pending, even after an empty chunk. If either callback
+// returns false, FeedData stops immediately and returns false. Discard
+// the parser in that case. Record any detailed error in the callback.
+func (p *Parser) FeedData(data []byte) bool {
 	var ignoredData []byte
 
 Loop:
@@ -113,5 +126,3 @@ func makeKMPNext(pattern []byte) []int {
 
 	return kmpNext
 }
-
-type dataHandler func(data []byte) (ok bool)

@@ -1,10 +1,8 @@
-package main
+package parser
 
 import (
 	"fmt"
 	"testing"
-
-	"github.com/stretchr/testify/assert"
 )
 
 func TestParser(t *testing.T) {
@@ -107,12 +105,18 @@ func TestParser(t *testing.T) {
 				ignoredData = append(ignoredData, data...)
 				return true
 			}
-			p := new(parser).Init([]byte(tt.CaptureBegin), []byte(tt.CaptureEnd), capturedDataHandler, ignoredDataHandler)
+			p := New([]byte(tt.CaptureBegin), []byte(tt.CaptureEnd), capturedDataHandler, ignoredDataHandler)
 			for _, fdc := range tt.FeedDataCalls {
 				ok := p.FeedData([]byte(fdc.Data))
-				assert.Equal(t, fdc.OK, ok)
-				assert.Equal(t, fdc.CapturedData, string(capturedData))
-				assert.Equal(t, fdc.IgnoredData, string(ignoredData))
+				if got, want := ok, fdc.OK; got != want {
+					t.Errorf("got %#v, want %#v", got, want)
+				}
+				if got, want := string(capturedData), fdc.CapturedData; got != want {
+					t.Errorf("got %#v, want %#v", got, want)
+				}
+				if got, want := string(ignoredData), fdc.IgnoredData; got != want {
+					t.Errorf("got %#v, want %#v", got, want)
+				}
 			}
 		})
 	}
@@ -241,9 +245,15 @@ func TestPattern(t *testing.T) {
 			var skippedData []byte
 			for _, fsc := range tt.FindStopCalls {
 				i, ok := p.FindStop([]byte(fsc.Data), &skippedData)
-				assert.Equal(t, fsc.I, i)
-				assert.Equal(t, fsc.OK, ok)
-				assert.Equal(t, fsc.SkippedData, string(skippedData))
+				if got, want := i, fsc.I; got != want {
+					t.Errorf("got %#v, want %#v", got, want)
+				}
+				if got, want := ok, fsc.OK; got != want {
+					t.Errorf("got %#v, want %#v", got, want)
+				}
+				if got, want := string(skippedData), fsc.SkippedData; got != want {
+					t.Errorf("got %#v, want %#v", got, want)
+				}
 			}
 		})
 	}
@@ -256,7 +266,7 @@ func TestParserEveryChunkBoundary(t *testing.T) {
 		t.Run(fmt.Sprintf("split_%d", split), func(t *testing.T) {
 			var captured, ignored []byte
 
-			p := new(parser).Init(
+			p := New(
 				[]byte("<<<"),
 				[]byte(">>>"),
 				func(data []byte) bool {
@@ -291,7 +301,7 @@ func TestParserByteAtATime(t *testing.T) {
 
 	var captured, ignored []byte
 
-	p := new(parser).Init(
+	p := New(
 		[]byte("<<<"),
 		[]byte(">>>"),
 		func(data []byte) bool {
@@ -321,7 +331,7 @@ func TestParserByteAtATime(t *testing.T) {
 func TestParserAdjacentCaptures(t *testing.T) {
 	var captured, ignored []byte
 
-	p := new(parser).Init(
+	p := New(
 		[]byte("<"),
 		[]byte(">"),
 		func(data []byte) bool {
@@ -350,7 +360,7 @@ func TestParserHandlerRejection(t *testing.T) {
 	t.Run("captured handler", func(t *testing.T) {
 		var ignored []byte
 
-		p := new(parser).Init(
+		p := New(
 			[]byte("["),
 			[]byte("]"),
 			func([]byte) bool {
@@ -372,7 +382,7 @@ func TestParserHandlerRejection(t *testing.T) {
 	})
 
 	t.Run("ignored handler", func(t *testing.T) {
-		p := new(parser).Init(
+		p := New(
 			[]byte("["),
 			[]byte("]"),
 			func([]byte) bool {
@@ -400,7 +410,7 @@ func TestParserOverlappingPatterns(t *testing.T) {
 		t.Run(fmt.Sprintf("chunk_%d", chunkSize), func(t *testing.T) {
 			var captured, ignored []byte
 
-			p := new(parser).Init(
+			p := New(
 				[]byte("abab"),
 				[]byte("XYX"),
 				func(data []byte) bool {

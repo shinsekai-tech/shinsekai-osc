@@ -11,18 +11,19 @@ import (
 	"time"
 
 	"github.com/regulad/osc52pty/internal/clipboard"
+	"github.com/regulad/osc52pty/parser"
 )
 
 type oscExecutor struct {
 	inputDataSender dataSender
-	parser          parser
+	parser          *parser.Parser
 }
 
 var _ shellInterceptor = (*oscExecutor)(nil)
 
 func (oe *oscExecutor) Init(inputDataSender, outputDataSender dataSender) *oscExecutor {
 	oe.inputDataSender = inputDataSender
-	oe.parser.Init(escapeSequenceBegin, escapeSequenceEnd, oe.handleDataToCopy, dataHandler(outputDataSender))
+	oe.parser = parser.New(escapeSequenceBegin, escapeSequenceEnd, oe.handleDataToCopy, outputDataSender)
 	return oe
 }
 
