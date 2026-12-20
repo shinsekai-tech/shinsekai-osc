@@ -19,17 +19,16 @@ The approved module is `github.com/shinsekai-tech/shinsekai-osc` under
 [Shinsekai Tech](https://github.com/shinsekai-tech). This alpha is local.
 The repository and release have not been published. Build from the checkout.
 
-- Run `go build -o osc52pty .` to keep the original CLI filename used below.
-- Run `go build .` for the default `shinsekai-osc` executable, or
-  `go install .` to install that name in GOBIN or Go's default binary
-  directory. Use `shinsekai-osc sh` with that installation. Go does not
-  automatically create an `osc52pty` alias.
+Run `go build .` to build the primary executable, `shinsekai-osc`.
+Run `go install .` to install it in GOBIN or Go's default binary directory.
+For scripts expecting the original filename, use `go build -o osc52pty .`.
+No wrapper or alias is installed.
 
 The CLI and tests may fetch modules on first use. With a populated module
 cache, set `GOPROXY=off` for offline builds. Run `go test ./...` to include
 the executable examples.
 
-The module declares Go 1.17 based on the APIs used by the suite.
+The module requires Go 1.25.0 or newer for x/term and x/sys.
 Only Go 1.27.5 on Linux AMD64 has been verified for this candidate.
 Use a maintained Go toolchain. The CLI needs a Unix PTY and a compatible
 clipboard utility. The libraries need neither.
@@ -116,7 +115,7 @@ if n := p.Oversized(); n != 0 { fmt.Println("oversized", n) }
 
 ## CLI and supported subset
 
-From an interactive terminal, `./osc52pty sh` starts a wrapped shell.
+From an interactive terminal, `./shinsekai-osc sh` starts a wrapped shell.
 Use `exit` to leave it. With no arguments the command uses SHELL or sh.
 The wrapper passes ordinary output through and intercepts the seven-bit
 `ESC ] 52 ;` opener, `selector;base64` and BEL (07) or ST (1B 5C).
