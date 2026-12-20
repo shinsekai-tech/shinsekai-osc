@@ -4,8 +4,6 @@ import (
 	"io"
 	"io/ioutil"
 	"testing"
-
-	"github.com/stretchr/testify/assert"
 )
 
 func TestShell(t *testing.T) {
@@ -17,26 +15,26 @@ func TestShell(t *testing.T) {
 		Stdin:   stdinR,
 		Stdout:  stdoutW,
 	})
-	if !assert.NoError(t, err) {
-		t.FailNow()
+	if err != nil {
+		t.Fatal(err)
 	}
 	defer s.Close()
 	_, err = stdinW.Write([]byte("hello world\n"))
-	if !assert.NoError(t, err) {
-		t.FailNow()
+	if err != nil {
+		t.Fatal(err)
 	}
 	exitCode, err := s.Wait()
-	if !assert.NoError(t, err) {
-		t.FailNow()
+	if err != nil {
+		t.Fatal(err)
 	}
-	if !assert.Equal(t, 0, exitCode) {
-		t.FailNow()
+	if exitCode != 0 {
+		t.Fatalf("exit code %d, want 0", exitCode)
 	}
 	output, err := ioutil.ReadAll(stdoutR)
-	if !assert.NoError(t, err) {
-		t.FailNow()
+	if err != nil {
+		t.Fatal(err)
 	}
-	if !assert.Equal(t, "hello world\r\nhello world\r\n", string(output)) {
-		t.FailNow()
+	if want := "hello world\r\nhello world\r\n"; string(output) != want {
+		t.Fatalf("output %q, want %q", output, want)
 	}
 }

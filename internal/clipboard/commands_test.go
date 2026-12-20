@@ -4,29 +4,30 @@ import (
 	"errors"
 	"io/ioutil"
 	"os"
+	"reflect"
 	"testing"
-
-	"github.com/stretchr/testify/assert"
 )
 
 func TestSetClipboard(t *testing.T) {
 	tempFile, err := ioutil.TempFile("", "osc52pty")
-	if !assert.NoError(t, err) {
-		t.FailNow()
+	if err != nil {
+		t.Fatal(err)
 	}
 	defer os.Remove(tempFile.Name())
 	text := "hello clipboard\n"
 
 	err = (System{}).run([]string{"tee", tempFile.Name()}, []byte(text))
-	if !assert.NoError(t, err) {
-		t.FailNow()
+	if err != nil {
+		t.Fatal(err)
 	}
 	t.Log(tempFile.Name())
 	data, err := ioutil.ReadFile(tempFile.Name())
-	if !assert.NoError(t, err) {
-		t.FailNow()
+	if err != nil {
+		t.Fatal(err)
 	}
-	assert.Equal(t, text, string(data))
+	if string(data) != text {
+		t.Errorf("clipboard data %q, want %q", data, text)
+	}
 }
 
 func TestPickCopyCmdLine(t *testing.T) {
@@ -61,7 +62,10 @@ func TestPickCopyCmdLine(t *testing.T) {
 		{"no display", "linux", nil, []string{"wl-copy", "xclip"}, false, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			assert.Equal(t, tc.want, pickCopyCmdLine(tc.goos, env(tc.vars), path(tc.tools...), tc.wsl, "c"))
+			got := pickCopyCmdLine(tc.goos, env(tc.vars), path(tc.tools...), tc.wsl, "c")
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("command %#v, want %#v", got, tc.want)
+			}
 		})
 	}
 }
