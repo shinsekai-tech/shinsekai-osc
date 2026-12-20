@@ -1,6 +1,7 @@
 # OSC 52 write subset
 
-The CLI frames ESC ] 52 ; through BEL with the generic parser. Pass only
+The CLI frames ESC ] 52 ; through BEL or seven-bit ST (ESC followed by a
+backslash) with the generic parser. Pass only
 the captured bytes to Decode. This package handles a single write request.
 It does no I/O. A valid request proves neither sender identity nor authority.
 The CLI retains automatic writes for this subset. Other consumers should

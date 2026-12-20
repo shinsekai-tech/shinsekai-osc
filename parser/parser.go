@@ -26,6 +26,8 @@ type Parser struct {
 	ordinary            []byte
 	limit               int
 	discarding          bool
+	hasEndByte          bool
+	endByte             byte
 	oversized           uint64
 	done                bool
 	result              error
@@ -47,6 +49,16 @@ func NewWithLimit(begin, end []byte, captured, ordinary func([]byte) bool, limit
 	p := &Parser{capturedDataHandler: captured, ignoredDataHandler: ordinary, findCaptureBegin: true, limit: limit}
 	p.captureBeginPattern.Init(begin)
 	p.captureEndPattern.Init(end)
+	return p
+}
+
+// NewWithEndByte behaves like NewWithLimit with one additional closing
+// byte. The first complete closer wins. If both finish on the same byte,
+// the full end sequence takes precedence.
+func NewWithEndByte(begin, end []byte, alternate byte, captured, ordinary func([]byte) bool, limit int) *Parser {
+	p := NewWithLimit(begin, end, captured, ordinary, limit)
+	p.hasEndByte = true
+	p.endByte = alternate
 	return p
 }
 
@@ -130,7 +142,11 @@ func (p *Parser) FeedData(data []byte) bool {
 			data = data[i:]
 			p.findCaptureBegin = false
 		} else {
-			i, ok := p.captureEndPattern.FindStop(data, p.capture)
+			var alternate *byte
+			if p.hasEndByte {
+				alternate = &p.endByte
+			}
+			i, ok := p.captureEndPattern.findStop(data, p.capture, alternate)
 			if !ok {
 				break
 			}
@@ -186,9 +202,23 @@ func (p *pattern) Init(raw []byte) *pattern {
 
 // FindStop emits confirmed non-matches, returning -1 on handler rejection.
 func (p *pattern) FindStop(data []byte, emit func([]byte) bool) (int, bool) {
+	return p.findStop(data, emit, nil)
+}
+
+func (p *pattern) findStop(data []byte, emit func([]byte) bool, alternate *byte) (int, bool) {
 	i, j := 0, p.matchedPrefixLength
 
 	for ; i < len(data) && j < len(p.raw); i, j = i+1, j+1 {
+		if alternate != nil && data[i] == *alternate {
+			// Only a prefix one byte short can complete on this same byte.
+			// Otherwise the pending prefix is payload before the byte closer.
+			complete := j == len(p.raw)-1 && data[i] == p.raw[j]
+			if !complete && j > 0 && !emit(p.raw[:j]) {
+				return -1, false
+			}
+			p.matchedPrefixLength = 0
+			return i + 1, true
+		}
 		k := j
 
 		for j >= 0 && data[i] != p.raw[j] {

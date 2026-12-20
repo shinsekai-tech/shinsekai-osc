@@ -28,6 +28,8 @@ func TestExecutorBoundaries(t *testing.T) {
 			t.Fatal("unexpected refusal")
 		}
 	}
+	feed([]byte("\x1b]52;c;QQ==\x1b"))
+	feed([]byte("\\\x1b]52;p;Qg==\x1b\\"))
 	feed([]byte("start\x1b]52;c;"))
 	feed(bytes.Repeat([]byte("A"), parser.DefaultMaxCapture))
 	feed([]byte("\x07\x1b]52;c;QQ==\x07\x1b]52;p;Qg==\x07end\x1b]5"))
@@ -42,7 +44,7 @@ func TestExecutorBoundaries(t *testing.T) {
 		t.Fatal("missing EOF rejection")
 	}
 	calls, err := os.ReadFile(logPath)
-	if err != nil || string(calls) != "--type text/plain\nA--primary --type text/plain\nB" {
+	if err != nil || string(calls) != "--type text/plain\nA--primary --type text/plain\nB--type text/plain\nA--primary --type text/plain\nB" {
 		t.Fatalf("mock calls %q, error %v", calls, err)
 	}
 }

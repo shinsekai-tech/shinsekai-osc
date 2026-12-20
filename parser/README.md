@@ -52,3 +52,29 @@ storage is bounded separately at 32 KiB. Growth may temporarily retain old and
 new arrays until garbage collection. Discard requires only matcher state.
 The bound excludes caller storage, callback allocations and runtime overhead.
 It does not bound CPU time or the duration of a missing terminator.
+
+## Alternative closing byte
+
+NewWithEndByte(begin, end, alternate, captured, ordinary, limit) accepts
+one nonempty end sequence and one additional single-byte closer. New and
+NewWithLimit keep their single-delimiter behavior. This narrower API covers
+the two required forms without a registry or another multi-pattern matcher.
+
+The first complete closer wins. If both finish on the same byte, the full
+end sequence wins. An alternate inside a longer candidate ends the frame
+immediately. A pending prefix before a standalone alternate is payload,
+including when delivered in earlier chunks. Failed prefixes otherwise use
+the existing overlap fallback. No delimiter bytes are delivered. The
+alternative applies only inside a capture, never to ordinary output.
+
+Count confirmed payload bytes only. An exact-limit capture can still close
+with either form. If a failed prefix pushes it over the limit, reject the
+entire capture once, even if the same byte closes it. Discard scans both
+closers with identical precedence. Resume on the byte following the winner.
+Finish drops an open capture with ErrIncomplete, including a partial end.
+A handler refusal remains terminal. No deferred data is replayed.
+
+The additional state is one byte and one enable flag per Parser. The normal
+prefix table and match index hold all partial matches. There is no second
+table, pending byte buffer or allocation per candidate. Existing capture
+and ordinary storage limits apply. Keep both delimiter slices immutable.

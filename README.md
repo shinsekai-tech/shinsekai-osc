@@ -4,19 +4,30 @@
 
 osc52pty recognizes OSC 52 sequences and pipes the content to the platform clipboard tool: `pbcopy` on macOS, `clip.exe` on WSL, `termux-clipboard-set` on Termux, else `wl-copy` under Wayland or `xclip`/`xsel` under X11.
 
-If you're a Mac user who loves Terminal.app, you must be envious of iTerm2 users who
-can easily send a text to local clipboard from a remote side.
+## Clipboard safety and supported frames
 
-How the magic works? OSC 52 is one of [Xterm Control Sequences](https://www.xfree86.org/current/ctlseqs.html),
-which is designated for clipboard setting. Once a terminal supporting OSC 52 catches a
-text in the form of OSC 52 from the output, instead of printing the text onto the screen,
-it decodes the text first and then sends the content to the system clipboard.
+**The CLI automatically executes supported validated clipboard writes.**
+Untrusted terminal output, including remote command output, can replace
+your clipboard or primary selection. Use the wrapper only with output you
+trust. Validation neither authenticates the sender nor grants execution
+authority. Library consumers must decide whether to execute each request.
 
-Although Terminal.app do NOT support OSC 52, here is the workaround for it.
+The local CLI recognizes seven-bit `ESC ] 52 ;` followed by
+`selector;base64` and either BEL (`07`) or seven-bit ST (`1B 5C`, ESC
+followed by a backslash). A lone ESC does not terminate a capture.
+Both terminators apply during oversized-frame discard. An unterminated
+capture can absorb subsequent frames until a closer arrives.
+
+The [OSC 52 write subset](osc52/README.md) accepts an empty selector or
+`c` for the regular clipboard and `p` for primary where available. Empty
+payloads request zero-byte writes. The capture limit is 1 MiB. Clipboard
+queries, multiple selections and eight-bit C1 framing are unsupported.
+This project does not claim full OSC 52 compliance.
 
 ## Installation
 
-Go toolchain is required.
+The upstream installation command below installs upstream master. To use
+the framing described here, build this checkout locally with `go build .`.
 
 ```
 go install github.com/regulad/osc52pty@master

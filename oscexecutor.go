@@ -19,7 +19,8 @@ var _ shellInterceptor = (*oscExecutor)(nil)
 func (oe *oscExecutor) Init(inputDataSender, outputDataSender dataSender) *oscExecutor {
 	oe.inputDataSender = inputDataSender
 	oe.backend = clipboard.System{}
-	oe.parser = parser.New(escapeSequenceBegin, escapeSequenceEnd, oe.handleDataToCopy, outputDataSender)
+	oe.parser = parser.NewWithEndByte(escapeSequenceBegin, escapeSequenceST, 0x07,
+		oe.handleDataToCopy, outputDataSender, osc52.MaxCapture)
 	return oe
 }
 
@@ -61,5 +62,5 @@ func (oe *oscExecutor) handleDataToCopy(data []byte) bool {
 
 var (
 	escapeSequenceBegin = []byte("\x1b]52;")
-	escapeSequenceEnd   = []byte("\x07")
+	escapeSequenceST    = []byte("\x1b\\")
 )
